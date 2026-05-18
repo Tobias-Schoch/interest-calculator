@@ -84,6 +84,8 @@
     border-radius: 12px;
     padding: 1.2rem 1.5rem;
     margin-bottom: 1rem;
+  }
+  .property-summary-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -103,12 +105,111 @@
     color: #059669;
     font-variant-numeric: tabular-nums;
   }
-  .property-breakdown {
-    flex-basis: 100%;
-    color: var(--text-muted);
-    font-size: .82rem;
-    margin-top: .4rem;
+  .breakdown-table {
+    margin-top: .8rem;
+    width: 100%;
+    border-collapse: collapse;
     font-variant-numeric: tabular-nums;
+  }
+  .breakdown-table td {
+    padding: .35rem .2rem;
+    border-bottom: 1px dashed var(--border);
+    font-size: .88rem;
+  }
+  .breakdown-table tr:last-child td { border-bottom: none; font-weight: 600; padding-top: .55rem; }
+  .breakdown-table td:first-child { color: var(--text-muted); }
+  .breakdown-table td:last-child { text-align: right; }
+  .breakdown-table td.dim { color: var(--text-muted); font-size: .8rem; }
+
+  .need-summary {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(192, 132, 252, 0.05));
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .need-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .need-row + .need-row { margin-top: .5rem; padding-top: .5rem; border-top: 1px dashed var(--border); }
+  .need-label {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .need-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .need-value.match { color: var(--success); }
+  .need-value.mismatch { color: #d97706; }
+  .delta {
+    font-size: .82rem;
+    color: var(--text-muted);
+    flex-basis: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .delta.warn { color: #b45309; font-weight: 600; }
+
+  select.num {
+    width: 100%;
+    padding: .7rem .9rem;
+    font-size: 1.05rem;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' width='12' height='8'><path fill='%2364748b' d='M6 8L0 0h12z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right .9rem center;
+    padding-right: 2.2rem;
+    cursor: pointer;
+  }
+  select.num:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .auto-btn {
+    margin-top: .4rem;
+    padding: .35rem .7rem;
+    font-size: .78rem;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .auto-btn:hover { background: var(--accent); color: #fff; }
+
+  .auto-tag {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-left: .4rem;
+    background: var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .auto-tag.manual { color: #92400e; background: rgba(245, 158, 11, 0.15); }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: .35rem;
   }
 
   .field { margin-bottom: .8rem; }
@@ -250,7 +351,104 @@
 </header>
 
 <form id="form" autocomplete="off">
-  <div class="grid-3">
+
+  <div class="card">
+    <p class="card-title">Ihr Vorhaben</p>
+    <div class="grid-2">
+      <div class="field">
+        <label for="kaufpreis">Kaufpreis</label>
+        <div class="input-wrap">
+          <input class="num" type="text" inputmode="decimal" id="kaufpreis" data-kind="money" value="500000" required>
+          <span class="input-suffix">€</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="bundesland">Bundesland</label>
+        <select class="num" id="bundesland">
+          <option value="BW">Baden-Württemberg (5,0 %)</option>
+          <option value="BY">Bayern (3,5 %)</option>
+          <option value="BE">Berlin (6,0 %)</option>
+          <option value="BB">Brandenburg (6,5 %)</option>
+          <option value="HB">Bremen (5,0 %)</option>
+          <option value="HH">Hamburg (5,5 %)</option>
+          <option value="HE">Hessen (6,0 %)</option>
+          <option value="MV">Mecklenburg-Vorpommern (6,0 %)</option>
+          <option value="NI">Niedersachsen (5,0 %)</option>
+          <option value="NW">Nordrhein-Westfalen (6,5 %)</option>
+          <option value="RP">Rheinland-Pfalz (5,0 %)</option>
+          <option value="SL">Saarland (6,5 %)</option>
+          <option value="SN">Sachsen (5,5 %)</option>
+          <option value="ST">Sachsen-Anhalt (5,0 %)</option>
+          <option value="SH">Schleswig-Holstein (6,5 %)</option>
+          <option value="TH">Thüringen (5,0 %)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label for="grest">Grunderwerbsteuer <span class="auto-tag" id="grest-tag">auto</span></label>
+        </div>
+        <div class="input-wrap">
+          <input class="num" type="text" inputmode="decimal" id="grest" data-kind="money" data-auto="1" value="25000">
+          <span class="input-suffix">€</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label for="notar">Notar, Grundbucheintragung <span class="auto-tag" id="notar-tag">auto</span></label>
+        </div>
+        <div class="input-wrap">
+          <input class="num" type="text" inputmode="decimal" id="notar" data-kind="money" data-auto="1" value="10000">
+          <span class="input-suffix">€</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label for="makler">Maklerprovision <span class="auto-tag" id="makler-tag">auto</span></label>
+        </div>
+        <div class="input-wrap">
+          <input class="num" type="text" inputmode="decimal" id="makler" data-kind="money" data-auto="1" value="17850">
+          <span class="input-suffix">€</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="modern">Modernisierungskosten</label>
+        <div class="input-wrap">
+          <input class="num" type="text" inputmode="decimal" id="modern" data-kind="money" value="0">
+          <span class="input-suffix">€</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="property-summary" id="property-summary">
+    <div class="property-summary-head">
+      <span class="property-summary-label">Gesamtpreis Immobilie</span>
+      <span class="property-summary-value" id="property-total">–</span>
+    </div>
+    <table class="breakdown-table" id="breakdown-table"></table>
+  </div>
+
+  <div class="need-summary">
+    <div class="need-row">
+      <span class="need-label">Eigenkapital</span>
+      <div class="input-wrap" style="max-width: 200px; flex: 0 1 200px;">
+        <input class="num" type="text" inputmode="decimal" id="ek" data-kind="money" value="100000" required>
+        <span class="input-suffix">€</span>
+      </div>
+    </div>
+    <div class="need-row">
+      <span class="need-label">Finanzierungsbedarf</span>
+      <span class="need-value" id="need-total">–</span>
+    </div>
+    <div class="need-row">
+      <span class="need-label">Summe Kredite (K1 + K2)</span>
+      <span class="need-value" id="loans-total">–</span>
+      <span class="delta" id="loans-delta"></span>
+      <button type="button" class="auto-btn" id="auto-distribute">Auto-Verteilen 50/50</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
     <div class="card">
       <p class="card-title">Kredit 1</p>
       <div class="field">
@@ -285,22 +483,6 @@
         </div>
       </div>
     </div>
-    <div class="card">
-      <p class="card-title">Eigenkapital</p>
-      <div class="field">
-        <label for="ek">Eingebracht</label>
-        <div class="input-wrap">
-          <input class="num" type="text" inputmode="decimal" id="ek" data-kind="money" value="50000" required>
-          <span class="input-suffix">€</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="property-summary" id="property-summary">
-    <span class="property-summary-label">Gesamtpreis Immobilie</span>
-    <span class="property-summary-value" id="property-total">–</span>
-    <span class="property-breakdown" id="property-breakdown"></span>
   </div>
 
   <div class="card">
@@ -318,7 +500,17 @@
 <div id="output"></div>
 
 <script>
-const FIELDS = ['l1', 'r1', 'l2', 'r2', 'ek', 'rate'];
+const FIELDS = ['kaufpreis', 'bundesland', 'grest', 'notar', 'makler', 'modern', 'ek', 'l1', 'r1', 'l2', 'r2', 'rate'];
+const DERIVED = ['grest', 'notar', 'makler'];
+
+// Grunderwerbsteuer-Sätze pro Bundesland (Stand 2024)
+const GREST_RATE = {
+  BW: 5.0, BY: 3.5, BE: 6.0, BB: 6.5, HB: 5.0, HH: 5.5,
+  HE: 6.0, MV: 6.0, NI: 5.0, NW: 6.5, RP: 5.0, SL: 6.5,
+  SN: 5.5, ST: 5.0, SH: 6.5, TH: 5.0
+};
+const NOTAR_RATE = 2.0;     // ~2% Notar + Grundbuch
+const MAKLER_RATE = 3.57;   // Käuferanteil inkl. MwSt
 
 // --- Zahlen-Helpers ---
 function parseNum(s) {
@@ -338,6 +530,7 @@ function formatRate(n) {
 }
 
 function formatInputByKind(el) {
+  if (!el || el.tagName === 'SELECT') return;
   const n = parseNum(el.value);
   if (isNaN(n)) return;
   el.value = el.dataset.kind === 'money' ? formatMoney(n) : formatRate(n);
@@ -345,6 +538,47 @@ function formatInputByKind(el) {
 
 function getNum(id) {
   return parseNum(document.getElementById(id).value);
+}
+
+function getVal(id) {
+  return document.getElementById(id).value;
+}
+
+function setNum(id, n) {
+  const el = document.getElementById(id);
+  el.value = el.dataset.kind === 'money' ? formatMoney(n) : formatRate(n);
+}
+
+// --- Auto-Ableitung der Nebenkosten ---
+function recomputeDerived() {
+  const kp = getNum('kaufpreis') || 0;
+  const bl = getVal('bundesland');
+  const grestRate = GREST_RATE[bl] || 5.0;
+  const defaults = {
+    grest: kp * grestRate / 100,
+    notar: kp * NOTAR_RATE / 100,
+    makler: kp * MAKLER_RATE / 100
+  };
+  DERIVED.forEach(id => {
+    const el = document.getElementById(id);
+    if (el.dataset.auto === '1') {
+      el.value = formatMoney(defaults[id]);
+    }
+    updateAutoTag(id);
+  });
+}
+
+function updateAutoTag(id) {
+  const tag = document.getElementById(`${id}-tag`);
+  if (!tag) return;
+  const el = document.getElementById(id);
+  if (el.dataset.auto === '1') {
+    tag.textContent = 'auto';
+    tag.classList.remove('manual');
+  } else {
+    tag.textContent = 'manuell';
+    tag.classList.add('manual');
+  }
 }
 
 const fmt2 = x => x.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -407,13 +641,72 @@ function calc() {
 }
 
 function renderPropertyTotal() {
-  const L1 = getNum('l1') || 0;
-  const L2 = getNum('l2') || 0;
-  const EK = getNum('ek') || 0;
-  const total = L1 + L2 + EK;
+  const kp = getNum('kaufpreis') || 0;
+  const grest = getNum('grest') || 0;
+  const notar = getNum('notar') || 0;
+  const makler = getNum('makler') || 0;
+  const modern = getNum('modern') || 0;
+  const ek = getNum('ek') || 0;
+  const total = kp + grest + notar + makler + modern;
+  const need = total - ek;
+
   document.getElementById('property-total').textContent = formatMoney(total) + ' €';
-  document.getElementById('property-breakdown').textContent =
-    `${formatMoney(L1)} € (Kredit 1) + ${formatMoney(L2)} € (Kredit 2) + ${formatMoney(EK)} € (Eigenkapital)`;
+
+  const grestPct = kp > 0 ? (grest / kp * 100).toFixed(1) : '0';
+  const notarPct = kp > 0 ? (notar / kp * 100).toFixed(1) : '0';
+  const maklerPct = kp > 0 ? (makler / kp * 100).toFixed(1) : '0';
+
+  document.getElementById('breakdown-table').innerHTML = `
+    <tr><td>Kaufpreis</td><td>${formatMoney(kp)} €</td></tr>
+    <tr><td>Grunderwerbsteuer <span class="dim">(${grestPct} %)</span></td><td>${formatMoney(grest)} €</td></tr>
+    <tr><td>Notar, Grundbucheintragung <span class="dim">(${notarPct} %)</span></td><td>${formatMoney(notar)} €</td></tr>
+    <tr><td>Maklerprovision <span class="dim">(${maklerPct} %)</span></td><td>${formatMoney(makler)} €</td></tr>
+    <tr><td>Modernisierungskosten</td><td>${formatMoney(modern)} €</td></tr>
+    <tr><td>Gesamtpreis</td><td>${formatMoney(total)} €</td></tr>
+  `;
+
+  // Finanzierungsbedarf-Block
+  const l1 = getNum('l1') || 0;
+  const l2 = getNum('l2') || 0;
+  const loansSum = l1 + l2;
+  const delta = loansSum - need;
+  const matchEl = document.getElementById('loans-total');
+  const deltaEl = document.getElementById('loans-delta');
+  const needEl = document.getElementById('need-total');
+
+  needEl.textContent = formatMoney(Math.max(0, need)) + ' €';
+  matchEl.textContent = formatMoney(loansSum) + ' €';
+
+  matchEl.classList.remove('match', 'mismatch');
+  deltaEl.classList.remove('warn');
+
+  if (Math.abs(delta) < 1) {
+    matchEl.classList.add('match');
+    deltaEl.textContent = '✓ Kredite decken Finanzierungsbedarf exakt';
+  } else if (delta > 0) {
+    matchEl.classList.add('mismatch');
+    deltaEl.classList.add('warn');
+    deltaEl.textContent = `⚠ Kredite übersteigen den Bedarf um ${formatMoney(delta)} €`;
+  } else {
+    matchEl.classList.add('mismatch');
+    deltaEl.classList.add('warn');
+    deltaEl.textContent = `⚠ Finanzierungslücke: ${formatMoney(-delta)} € fehlen`;
+  }
+}
+
+function autoDistribute() {
+  const kp = getNum('kaufpreis') || 0;
+  const grest = getNum('grest') || 0;
+  const notar = getNum('notar') || 0;
+  const makler = getNum('makler') || 0;
+  const modern = getNum('modern') || 0;
+  const ek = getNum('ek') || 0;
+  const need = Math.max(0, kp + grest + notar + makler + modern - ek);
+  const half = Math.round(need / 2);
+  setNum('l1', half);
+  setNum('l2', need - half);
+  syncToUrl();
+  render();
 }
 
 function render() {
@@ -456,12 +749,19 @@ function render() {
 function syncFromUrl() {
   const params = new URLSearchParams(location.search);
   FIELDS.forEach(id => {
-    if (params.has(id)) {
-      const raw = params.get(id);
-      const n = parseFloat(raw);
-      if (raw !== '' && !isNaN(n)) {
-        const el = document.getElementById(id);
-        el.value = el.dataset.kind === 'money' ? formatMoney(n) : formatRate(n);
+    if (!params.has(id)) return;
+    const raw = params.get(id);
+    const el = document.getElementById(id);
+    if (el.tagName === 'SELECT') {
+      el.value = raw;
+      return;
+    }
+    const n = parseFloat(raw);
+    if (raw !== '' && !isNaN(n)) {
+      el.value = el.dataset.kind === 'money' ? formatMoney(n) : formatRate(n);
+      // Bei abgeleiteten Feldern: aus URL = manuell überschrieben
+      if (DERIVED.includes(id)) {
+        el.dataset.auto = '0';
       }
     }
   });
@@ -470,7 +770,14 @@ function syncFromUrl() {
 function syncToUrl() {
   const params = new URLSearchParams();
   FIELDS.forEach(id => {
-    const n = parseNum(document.getElementById(id).value);
+    const el = document.getElementById(id);
+    if (el.tagName === 'SELECT') {
+      params.set(id, el.value);
+      return;
+    }
+    // Abgeleitete Felder nur speichern, wenn manuell überschrieben
+    if (DERIVED.includes(id) && el.dataset.auto === '1') return;
+    const n = parseNum(el.value);
     if (!isNaN(n)) params.set(id, String(n));
   });
   history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
