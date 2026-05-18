@@ -180,8 +180,7 @@
     box-shadow: 0 0 0 3px var(--accent-glow);
   }
 
-  .auto-btn {
-    margin-top: .4rem;
+  .auto-btn, .fill-btn {
     padding: .35rem .7rem;
     font-size: .78rem;
     background: transparent;
@@ -190,8 +189,10 @@
     border-radius: 6px;
     cursor: pointer;
     transition: background .15s, color .15s;
+    font-family: inherit;
   }
-  .auto-btn:hover { background: var(--accent); color: #fff; }
+  .auto-btn { margin-top: .4rem; }
+  .auto-btn:hover, .fill-btn:hover { background: var(--accent); color: #fff; }
 
   .auto-tag {
     font-size: .7rem;
@@ -430,7 +431,7 @@
 
   <div class="need-summary">
     <div class="need-row">
-      <span class="need-label">Eigenkapital</span>
+      <label class="need-label" for="ek">Eigenkapital</label>
       <div class="input-wrap" style="max-width: 200px; flex: 0 1 200px;">
         <input class="num" type="text" inputmode="decimal" id="ek" data-kind="money" value="100000" required>
         <span class="input-suffix">€</span>
@@ -452,7 +453,10 @@
     <div class="card">
       <p class="card-title">Kredit 1</p>
       <div class="field">
-        <label for="l1">Baukredit</label>
+        <div class="label-row">
+          <label for="l1">Baukredit</label>
+          <button type="button" class="fill-btn" data-fill="l1">⤴ Auffüllen</button>
+        </div>
         <div class="input-wrap">
           <input class="num" type="text" inputmode="decimal" id="l1" data-kind="money" value="150000" required>
           <span class="input-suffix">€</span>
@@ -469,7 +473,10 @@
     <div class="card">
       <p class="card-title">Kredit 2</p>
       <div class="field">
-        <label for="l2">Baukredit</label>
+        <div class="label-row">
+          <label for="l2">Baukredit</label>
+          <button type="button" class="fill-btn" data-fill="l2">⤴ Auffüllen</button>
+        </div>
         <div class="input-wrap">
           <input class="num" type="text" inputmode="decimal" id="l2" data-kind="money" value="80000" required>
           <span class="input-suffix">€</span>
@@ -694,17 +701,31 @@ function renderPropertyTotal() {
   }
 }
 
-function autoDistribute() {
+function getFinanzierungsbedarf() {
   const kp = getNum('kaufpreis') || 0;
   const grest = getNum('grest') || 0;
   const notar = getNum('notar') || 0;
   const makler = getNum('makler') || 0;
   const modern = getNum('modern') || 0;
   const ek = getNum('ek') || 0;
-  const need = Math.max(0, kp + grest + notar + makler + modern - ek);
+  return Math.max(0, kp + grest + notar + makler + modern - ek);
+}
+
+function autoDistribute() {
+  const need = getFinanzierungsbedarf();
   const half = Math.round(need / 2);
   setNum('l1', half);
   setNum('l2', need - half);
+  syncToUrl();
+  render();
+}
+
+// Füllt den angegebenen Kredit auf, sodass K1+K2 = Finanzierungsbedarf
+function fillLoan(target) {
+  const need = getFinanzierungsbedarf();
+  const other = target === 'l1' ? getNum('l2') : getNum('l1');
+  const remaining = Math.max(0, need - (other || 0));
+  setNum(target, remaining);
   syncToUrl();
   render();
 }
@@ -797,19 +818,78 @@ async function copyLink() {
   } catch (e) {}
 }
 
-// Initialwerte formatieren (für die hardcoded value="..."-Attribute)
+// Initialwerte formatieren
 FIELDS.forEach(id => formatInputByKind(document.getElementById(id)));
 syncFromUrl();
+// Nach URL-Sync: alle nicht-überschriebenen abgeleiteten Felder neu berechnen
+recomputeDerived();
+
+function clampLoan(id) {
+  const el = document.getElementById(id);
+  const need = getFinanzierungsbedarf();
+  const other = id === 'l1' ? (getNum('l2') || 0) : (getNum('l1') || 0);
+  const max = Math.max(0, need - other);
+  const cur = getNum(id);
+  if (!isNaN(cur) && cur > max) {
+    setNum(id, max);
+    return true;
+  }
+  return false;
+}
 
 FIELDS.forEach(id => {
   const el = document.getElementById(id);
-  el.addEventListener('input', () => {
+  const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+  el.addEventListener(evt, () => {
+    // Bei manueller Änderung der abgeleiteten Felder: auto-Flag entfernen
+    if (DERIVED.includes(id) && evt === 'input') {
+      el.dataset.auto = '0';
+      updateAutoTag(id);
+    }
+    // Bei Änderung von Kaufpreis oder Bundesland: Nebenkosten neu berechnen
+    if (id === 'kaufpreis' || id === 'bundesland') {
+      recomputeDerived();
+    }
     syncToUrl();
     render();
   });
-  el.addEventListener('blur', () => {
-    formatInputByKind(el);
-  });
+  if (el.tagName !== 'SELECT') {
+    el.addEventListener('blur', () => {
+      // Kredite beim Verlassen auf Finanzierungsbedarf clampen
+      if (id === 'l1' || id === 'l2') {
+        if (clampLoan(id)) {
+          syncToUrl();
+          render();
+        }
+      }
+      formatInputByKind(el);
+    });
+  }
+});
+
+// Reset-Buttons / Auto-Verteilen
+document.getElementById('auto-distribute').addEventListener('click', autoDistribute);
+
+// Pro-Kredit-Auffüllen
+document.querySelectorAll('.fill-btn').forEach(btn => {
+  btn.addEventListener('click', () => fillLoan(btn.dataset.fill));
+});
+
+// Klick auf "auto"-Tag setzt Feld zurück auf automatisch
+DERIVED.forEach(id => {
+  const tag = document.getElementById(`${id}-tag`);
+  if (tag) {
+    tag.style.cursor = 'pointer';
+    tag.title = 'Klick: zurück auf automatischen Wert';
+    tag.addEventListener('click', () => {
+      const el = document.getElementById(id);
+      el.dataset.auto = '1';
+      recomputeDerived();
+      updateAutoTag(id);
+      syncToUrl();
+      render();
+    });
+  }
 });
 
 render();

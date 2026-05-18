@@ -1,0 +1,7 @@
+services:
+  zinsen:
+    build: .
+    container_name: zinsen
+    ports:
+      - "8080:80"
+    restart: unless-stopped
