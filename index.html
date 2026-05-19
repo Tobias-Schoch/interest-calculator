@@ -543,6 +543,33 @@ function formatInputByKind(el) {
   el.value = el.dataset.kind === 'money' ? formatMoney(n) : formatRate(n);
 }
 
+// Reformatiert das Input live und behält die Cursor-Position bei
+function reformatInPlace(el, valueOverride) {
+  const oldValue = el.value;
+  const oldCursor = el.selectionStart ?? oldValue.length;
+  let digitsBefore = 0;
+  for (let i = 0; i < oldCursor; i++) {
+    if (/\d/.test(oldValue[i])) digitsBefore++;
+  }
+  const n = valueOverride !== undefined ? valueOverride : parseNum(oldValue);
+  if (isNaN(n)) return;
+  const newValue = el.dataset.kind === 'money' ? formatMoney(n) : formatRate(n);
+  if (newValue === oldValue) return;
+  el.value = newValue;
+  let newCursor = newValue.length;
+  let count = 0;
+  for (let i = 0; i < newValue.length; i++) {
+    if (/\d/.test(newValue[i])) {
+      count++;
+      if (count === digitsBefore) {
+        newCursor = i + 1;
+        break;
+      }
+    }
+  }
+  try { el.setSelectionRange(newCursor, newCursor); } catch (e) {}
+}
+
 function getNum(id) {
   return parseNum(document.getElementById(id).value);
 }
@@ -824,46 +851,39 @@ syncFromUrl();
 // Nach URL-Sync: alle nicht-überschriebenen abgeleiteten Felder neu berechnen
 recomputeDerived();
 
-function clampLoan(id) {
-  const el = document.getElementById(id);
+function maxLoan(id) {
   const need = getFinanzierungsbedarf();
   const other = id === 'l1' ? (getNum('l2') || 0) : (getNum('l1') || 0);
-  const max = Math.max(0, need - other);
-  const cur = getNum(id);
-  if (!isNaN(cur) && cur > max) {
-    setNum(id, max);
-    return true;
-  }
-  return false;
+  return Math.max(0, need - other);
 }
 
 FIELDS.forEach(id => {
   const el = document.getElementById(id);
   const evt = el.tagName === 'SELECT' ? 'change' : 'input';
   el.addEventListener(evt, () => {
-    // Bei manueller Änderung der abgeleiteten Felder: auto-Flag entfernen
     if (DERIVED.includes(id) && evt === 'input') {
       el.dataset.auto = '0';
       updateAutoTag(id);
     }
-    // Bei Änderung von Kaufpreis oder Bundesland: Nebenkosten neu berechnen
     if (id === 'kaufpreis' || id === 'bundesland') {
       recomputeDerived();
+    }
+    // Live-Formatierung & Kredit-Clamping für Money-Inputs
+    if (el.tagName !== 'SELECT' && el.dataset.kind === 'money' && el.value.trim() !== '') {
+      let n = parseNum(el.value);
+      if (!isNaN(n)) {
+        if (id === 'l1' || id === 'l2') {
+          const max = maxLoan(id);
+          if (n > max) n = max;
+        }
+        reformatInPlace(el, n);
+      }
     }
     syncToUrl();
     render();
   });
   if (el.tagName !== 'SELECT') {
-    el.addEventListener('blur', () => {
-      // Kredite beim Verlassen auf Finanzierungsbedarf clampen
-      if (id === 'l1' || id === 'l2') {
-        if (clampLoan(id)) {
-          syncToUrl();
-          render();
-        }
-      }
-      formatInputByKind(el);
-    });
+    el.addEventListener('blur', () => formatInputByKind(el));
   }
 });
 
